@@ -18,11 +18,13 @@ import java.util.Map;
  * In-memory repository storing daily documents (96 slots each) per {@link DataType} and date.
  */
 public final class MarketDataRepository {
+    private static final int MINUTES_PER_HOUR = 60;
     private static final int MINUTES_PER_INTERVAL = 15;
     private static final int MAX_INTERVAL_INDEX = 96;
 
     private final TemplateLoader templateLoader;
-    private final Map<DataType, Map<String, DailyMarketDocument>> store = new EnumMap<>(DataType.class);
+    private final Map<DataType, Map<String, DailyMarketDocument>> store =
+            new EnumMap<>(DataType.class);
 
     /**
      * Creates a repository backed by the given {@link TemplateLoader}.
@@ -37,7 +39,8 @@ public final class MarketDataRepository {
     }
 
     /**
-     * Ensures a daily document exists for {@code type} and {@code dateIso} (initialized once per day).
+     * Ensures a daily document exists for {@code type} and {@code dateIso}
+     * (initialized once per day).
      *
      * @param type market data stream type
      * @param dateIso date string in {@code yyyy-MM-dd} format
@@ -45,7 +48,8 @@ public final class MarketDataRepository {
      */
     public DailyMarketDocument ensureDocument(final DataType type, final String dateIso) {
         Map<String, DailyMarketDocument> byDate = store.get(type);
-        return byDate.computeIfAbsent(dateIso, d -> templateLoader.createDocumentForDate(type, d));
+        return byDate.computeIfAbsent(
+                dateIso, d -> templateLoader.createDocumentForDate(type, d));
     }
 
     /**
@@ -84,7 +88,8 @@ public final class MarketDataRepository {
     }
 
     /**
-     * Finds the most recent valid quantity before {@code targetIndex} on {@code dateIso} for {@code GRID_LOAD}.
+     * Finds the most recent valid quantity before {@code targetIndex} on {@code dateIso}
+     * for {@code GRID_LOAD}.
      *
      * @param dateIso date string in {@code yyyy-MM-dd} format
      * @param targetIndex current slot index in [1, 96]
@@ -131,20 +136,30 @@ public final class MarketDataRepository {
     private boolean hasAnyValue(final DataType type, final IntervalSlot slot) {
         return switch (type) {
             case DAM_PRICE -> slot.getPriceAmount() != null;
-            case DAM_PRICE_PREDICTION -> slot.getPredictedPriceEurMwh() != null && slot.getSpikeProbability() != null;
-            case GRID_LOAD_PREDICTION -> slot.getQuantity() != null && slot.getReservesRequiredMW() != null;
+            case DAM_PRICE_PREDICTION -> slot.getPredictedPriceEurMwh() != null
+                    && slot.getSpikeProbability() != null;
+            case GRID_LOAD_PREDICTION -> slot.getQuantity() != null
+                    && slot.getReservesRequiredMW() != null;
             case GRID_LOAD -> slot.getQuantity() != null;
-            case IMBALANCE_PRICE -> slot.getPositiveImbalancePrice() != null && slot.getNegativeImbalancePrice() != null;
-            case IMBALANCE_VOLUME -> slot.getPositiveImbalanceVol() != null && slot.getNegativeImbalanceVol() != null;
+            case IMBALANCE_PRICE -> slot.getPositiveImbalancePrice() != null
+                    && slot.getNegativeImbalancePrice() != null;
+            case IMBALANCE_VOLUME -> slot.getPositiveImbalanceVol() != null
+                    && slot.getNegativeImbalanceVol() != null;
         };
     }
 
+    /**
+     * Holds a matching date and slot returned from latest-slot lookup.
+     *
+     * @param dateIso date string in {@code yyyy-MM-dd} format
+     * @param slot matching 15-minute slot
+     */
     public record LatestSlotEntry(String dateIso, IntervalSlot slot) {
     }
 
     /**
-     * Resolves 1-based {@code intervalIndex} (1..96) from an interval string like {@code "00:00-00:15"}
-     * or {@code "00:00 - 00:15"}.
+     * Resolves 1-based {@code intervalIndex} (1..96) from an interval string like
+     * {@code "00:00-00:15"} or {@code "00:00 - 00:15"}.
      *
      * @param interval interval string
      * @return interval index in [1, 96]
@@ -157,7 +172,7 @@ public final class MarketDataRepository {
         String[] parts = startPart.split(":");
         int hours = Integer.parseInt(parts[0].trim());
         int minutes = Integer.parseInt(parts[1].trim());
-        int totalMinutes = hours * 60 + minutes;
+        int totalMinutes = hours * MINUTES_PER_HOUR + minutes;
         int index = (totalMinutes / MINUTES_PER_INTERVAL) + 1;
         if (index < 1) {
             return 1;

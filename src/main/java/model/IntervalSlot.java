@@ -11,6 +11,7 @@ import java.time.format.DateTimeFormatter;
  */
 @Data
 public final class IntervalSlot {
+    private static final int MINUTES_PER_HOUR = 60;
     private static final int MINUTES_PER_INTERVAL = 15;
     private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm");
 
@@ -41,7 +42,8 @@ public final class IntervalSlot {
      */
     public String formattedInterval() {
         int startMinutes = (intervalIndex - 1) * MINUTES_PER_INTERVAL;
-        LocalTime startTime = LocalTime.of(startMinutes / 60, startMinutes % 60);
+        LocalTime startTime = LocalTime.of(
+                startMinutes / MINUTES_PER_HOUR, startMinutes % MINUTES_PER_HOUR);
         LocalTime endTime = startTime.plusMinutes(MINUTES_PER_INTERVAL);
         return startTime.format(TIME_FORMATTER) + " - " + endTime.format(TIME_FORMATTER);
     }

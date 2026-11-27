@@ -21,9 +21,12 @@ import java.util.Optional;
  * Handles {@code get} queries across client tiers, time ranges, and {@code LATEST} targets.
  */
 public final class QueryService {
+    private static final int MINUTES_PER_HOUR = 60;
     private static final int INTERVAL_MINUTES = 15;
-    private static final DateTimeFormatter ISO_MINUTE = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm");
-    private static final DateTimeFormatter ISO_DATE = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+    private static final DateTimeFormatter ISO_MINUTE =
+            DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm");
+    private static final DateTimeFormatter ISO_DATE =
+            DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
     private final MarketDataRepository repository;
     private final ObjectMapper mapper;
@@ -93,12 +96,14 @@ public final class QueryService {
         LocalDateTime cursor = startDt;
         while (cursor.isBefore(endDt)) {
             String dateStr = cursor.toLocalDate().format(ISO_DATE);
-            int idx = (cursor.getHour() * 60 + cursor.getMinute()) / INTERVAL_MINUTES + 1;
+            int idx = (cursor.getHour() * MINUTES_PER_HOUR + cursor.getMinute())
+                    / INTERVAL_MINUTES + 1;
             DailyMarketDocument doc = repository.findDocument(dataType, dateStr);
             if (doc != null && idx >= 1 && idx <= doc.getSlots().size()) {
                 IntervalSlot slot = doc.getSlot(idx);
                 if (hasValidData(dataType, slot)) {
-                    ArrayNode dayPoints = groupedByDate.computeIfAbsent(dateStr, d -> mapper.createArrayNode());
+                    ArrayNode dayPoints = groupedByDate.computeIfAbsent(
+                            dateStr, d -> mapper.createArrayNode());
                     dayPoints.add(buildPointNode(dataType, slot));
                 }
             }
@@ -106,7 +111,12 @@ public final class QueryService {
         }
 
         if (groupedByDate.isEmpty()) {
-            output.add(buildWarningNode(ts, fromFormatted, toFormatted, "Data is not yet available. Try again later."));
+            output.add(buildWarningNode(
+                    ts,
+                    fromFormatted,
+                    toFormatted,
+                    "Data is not yet available. Try again later."
+            ));
         } else {
             output.add(buildSuccessNode(ts, fromFormatted, toFormatted, dataType, groupedByDate));
         }
@@ -127,7 +137,8 @@ public final class QueryService {
         }
 
         int startMinutes = (latest.slot.getIntervalIndex() - 1) * INTERVAL_MINUTES;
-        LocalDateTime startDt = LocalDate.parse(latest.dateIso).atStartOfDay().plusMinutes(startMinutes);
+        LocalDateTime startDt = LocalDate.parse(latest.dateIso)
+                .atStartOfDay().plusMinutes(startMinutes);
         LocalDateTime endDt = startDt.plusMinutes(INTERVAL_MINUTES);
 
         String fromFormatted = startDt.format(ISO_MINUTE);
@@ -138,26 +149,31 @@ public final class QueryService {
         arr.add(buildPointNode(dataType, latest.slot));
         grouped.put(latest.dateIso, arr);
 
-        output.add(buildSuccessNode(commandTimestamp, fromFormatted, toFormatted, dataType, grouped));
+        var successNode = buildSuccessNode(
+                commandTimestamp, fromFormatted, toFormatted, dataType, grouped);
+        output.add(successNode);
     }
 
     private LatestMatch findLatestValidSlot(final DataType dataType) {
-        LatestMatch best = null;
-        for (int offset = 0; offset < 3650; offset++) {
-            // Cautam in documentele existente din repository prin scanare inversa pe date
-            break;
+        MarketDataRepository.LatestSlotEntry entry = repository.findLatestValidSlot(dataType);
+        if (entry == null) {
+            return null;
         }
-        return best;
+        return new LatestMatch(entry.dateIso(), entry.slot());
     }
 
     private boolean hasValidData(final DataType type, final IntervalSlot slot) {
         return switch (type) {
             case DAM_PRICE -> slot.getPriceAmount() != null;
-            case DAM_PRICE_PREDICTION -> slot.getPredictedPriceEurMwh() != null && slot.getSpikeProbability() != null;
-            case GRID_LOAD_PREDICTION -> slot.getQuantity() != null && slot.getReservesRequiredMW() != null;
+            case DAM_PRICE_PREDICTION -> slot.getPredictedPriceEurMwh() != null
+                    && slot.getSpikeProbability() != null;
+            case GRID_LOAD_PREDICTION -> slot.getQuantity() != null
+                    && slot.getReservesRequiredMW() != null;
             case GRID_LOAD -> slot.getQuantity() != null;
-            case IMBALANCE_PRICE -> slot.getPositiveImbalancePrice() != null && slot.getNegativeImbalancePrice() != null;
-            case IMBALANCE_VOLUME -> slot.getPositiveImbalanceVol() != null && slot.getNegativeImbalanceVol() != null;
+            case IMBALANCE_PRICE -> slot.getPositiveImbalancePrice() != null
+                    && slot.getNegativeImbalancePrice() != null;
+            case IMBALANCE_VOLUME -> slot.getPositiveImbalanceVol() != null
+                    && slot.getNegativeImbalanceVol() != null;
         };
     }
 

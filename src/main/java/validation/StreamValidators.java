@@ -66,7 +66,8 @@ public final class StreamValidators {
         }
 
         @Override
-        public ValidationResult validate(final MarketDataInput input, final BigDecimal previousValidQuantity) {
+        public ValidationResult validate(final MarketDataInput input,
+                                         final BigDecimal previousValidQuantity) {
             Double price = input.priceAmount();
             if (price == null) {
                 return ValidationResult.warning("PriceAmount is null; interval skipped.");
@@ -74,7 +75,8 @@ public final class StreamValidators {
             if (price < MIN_DAM_PRICE || price > MAX_DAM_PRICE) {
                 return ValidationResult.warning(
                         "PriceAmount " + formatNumber(price)
-                                + " is outside the market range [-500, 4000] EUR/MWh; interval skipped."
+                                + " is outside the market range [-500, 4000] EUR/MWh;"
+                                + " interval skipped."
                 );
             }
             return ValidationResult.ok();
@@ -88,15 +90,19 @@ public final class StreamValidators {
         }
 
         @Override
-        public ValidationResult validate(final MarketDataInput input, final BigDecimal previousValidQuantity) {
+        public ValidationResult validate(final MarketDataInput input,
+                                         final BigDecimal previousValidQuantity) {
             Double predicted = input.predictedPriceEurMwh();
             if (predicted == null) {
-                return ValidationResult.warning("PredictedPriceEurMwh is null; interval skipped.");
+                return ValidationResult.warning(
+                        "PredictedPriceEurMwh is null; interval skipped."
+                );
             }
             if (predicted < MIN_DAM_PRICE || predicted > MAX_DAM_PRICE) {
                 return ValidationResult.warning(
                         "PredictedPriceEurMwh " + formatNumber(predicted)
-                                + " is outside the market range [-500, 4000] EUR/MWh; interval skipped."
+                                + " is outside the market range [-500, 4000] EUR/MWh;"
+                                + " interval skipped."
                 );
             }
 
@@ -121,14 +127,16 @@ public final class StreamValidators {
         }
 
         @Override
-        public ValidationResult validate(final MarketDataInput input, final BigDecimal previousValidQuantity) {
+        public ValidationResult validate(final MarketDataInput input,
+                                         final BigDecimal previousValidQuantity) {
             BigDecimal quantity = input.quantity();
             if (quantity == null) {
                 return ValidationResult.warning("Quantity is null; interval skipped.");
             }
             if (quantity.compareTo(ZERO) < 0) {
                 return ValidationResult.warning(
-                        "Quantity " + formatNumber(quantity) + " is below the minimum allowed value 0; interval skipped."
+                        "Quantity " + formatNumber(quantity)
+                                + " is below the minimum allowed value 0; interval skipped."
                 );
             }
 
@@ -138,7 +146,8 @@ public final class StreamValidators {
             }
             if (reserves <= 0.0) {
                 return ValidationResult.warning(
-                        "ReservesRequiredMW " + formatNumber(reserves) + " is not positive; interval skipped."
+                        "ReservesRequiredMW " + formatNumber(reserves)
+                                + " is not positive; interval skipped."
                 );
             }
             return ValidationResult.ok();
@@ -152,21 +161,24 @@ public final class StreamValidators {
         }
 
         @Override
-        public ValidationResult validate(final MarketDataInput input, final BigDecimal previousValidQuantity) {
+        public ValidationResult validate(final MarketDataInput input,
+                                         final BigDecimal previousValidQuantity) {
             BigDecimal quantity = input.quantity();
             if (quantity == null) {
                 return ValidationResult.warning("Quantity is null; interval skipped.");
             }
             if (quantity.compareTo(ZERO) < 0) {
                 return ValidationResult.warning(
-                        "Quantity " + formatNumber(quantity) + " is below the minimum allowed value 0; interval skipped."
+                        "Quantity " + formatNumber(quantity)
+                                + " is below the minimum allowed value 0; interval skipped."
                 );
             }
             if (previousValidQuantity != null) {
                 BigDecimal delta = quantity.subtract(previousValidQuantity).abs();
                 if (delta.compareTo(MAX_LOAD_DELTA) > 0) {
                     return ValidationResult.warning(
-                            "Quantity change exceeds 10000 MW compared with the previous interval; interval skipped."
+                            "Quantity change exceeds 10000 MW compared with the previous interval;"
+                                    + " interval skipped."
                     );
                 }
             }
@@ -181,26 +193,33 @@ public final class StreamValidators {
         }
 
         @Override
-        public ValidationResult validate(final MarketDataInput input, final BigDecimal previousValidQuantity) {
+        public ValidationResult validate(final MarketDataInput input,
+                                         final BigDecimal previousValidQuantity) {
             Double posPrice = input.positiveImbalancePrice();
             if (posPrice == null) {
-                return ValidationResult.warning("PositiveImbalancePrice is null; interval skipped.");
+                return ValidationResult.warning(
+                        "PositiveImbalancePrice is null; interval skipped."
+                );
             }
             if (Math.abs(posPrice) > MAX_IMBALANCE_ABS) {
                 return ValidationResult.warning(
                         "PositiveImbalancePrice " + formatNumber(posPrice)
-                                + " exceeds the maximum allowed value 15000 EUR/MWh; interval skipped."
+                                + " exceeds the maximum allowed value 15000 EUR/MWh;"
+                                + " interval skipped."
                 );
             }
 
             Double negPrice = input.negativeImbalancePrice();
             if (negPrice == null) {
-                return ValidationResult.warning("NegativeImbalancePrice is null; interval skipped.");
+                return ValidationResult.warning(
+                        "NegativeImbalancePrice is null; interval skipped."
+                );
             }
             if (Math.abs(negPrice) > MAX_IMBALANCE_ABS) {
                 return ValidationResult.warning(
                         "NegativeImbalancePrice " + formatNumber(negPrice)
-                                + " exceeds the maximum allowed value 15000 EUR/MWh; interval skipped."
+                                + " exceeds the maximum allowed value 15000 EUR/MWh;"
+                                + " interval skipped."
                 );
             }
             return ValidationResult.ok();
@@ -214,10 +233,13 @@ public final class StreamValidators {
         }
 
         @Override
-        public ValidationResult validate(final MarketDataInput input, final BigDecimal previousValidQuantity) {
+        public ValidationResult validate(final MarketDataInput input,
+                                         final BigDecimal previousValidQuantity) {
             Double posVol = input.positiveImbalanceVol();
             if (posVol == null) {
-                return ValidationResult.warning("PositiveImbalanceVol is null; interval skipped.");
+                return ValidationResult.warning(
+                        "PositiveImbalanceVol is null; interval skipped."
+                );
             }
             if (posVol < 0.0) {
                 return ValidationResult.warning(
@@ -228,7 +250,9 @@ public final class StreamValidators {
 
             Double negVol = input.negativeImbalanceVol();
             if (negVol == null) {
-                return ValidationResult.warning("NegativeImbalanceVol is null; interval skipped.");
+                return ValidationResult.warning(
+                        "NegativeImbalanceVol is null; interval skipped."
+                );
             }
             if (negVol < 0.0) {
                 return ValidationResult.warning(

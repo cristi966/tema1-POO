@@ -118,7 +118,10 @@ public final class IngestionService {
             if (result.isValid()) {
                 repository.upsertPoint(type, point);
             } else {
-                output.add(buildWarningNode(commandName, timestamp, type, point, intervalIndex, result.getWarningMessage()));
+                ObjectNode warningNode = buildWarningNode(
+                        commandName, timestamp, type, point, intervalIndex,
+                        result.getWarningMessage());
+                output.add(warningNode);
             }
         }
     }

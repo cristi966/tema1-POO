@@ -9,7 +9,7 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /**
- * Loads daily document templates from the {@code template/} directory and instantiates fresh copies.
+ * Loads daily document templates from the {@code template/} directory and instantiates fresh copies
  */
 public final class TemplateLoader {
     private static final int INTERVALS_PER_DAY = 96;

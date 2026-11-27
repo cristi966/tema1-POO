@@ -41,7 +41,8 @@ public final class Main {
         MarketDataRepository repository = new MarketDataRepository(templateLoader);
         SimulationClock clock = new SimulationClock();
         StreamValidators validators = new StreamValidators();
-        IngestionService ingestionService = new IngestionService(clock, repository, validators, MAPPER);
+        IngestionService ingestionService =
+                new IngestionService(clock, repository, validators, MAPPER);
         QueryService queryService = new QueryService(repository, MAPPER);
 
         for (CommandInput command : inputLoader.getCommands()) {

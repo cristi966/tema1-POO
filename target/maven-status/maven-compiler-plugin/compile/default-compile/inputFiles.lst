@@ -1,0 +1,17 @@
+/home/kuzia/tema1-POO/src/main/java/engine/IngestionService.java
+/home/kuzia/tema1-POO/src/main/java/engine/QueryService.java
+/home/kuzia/tema1-POO/src/main/java/engine/SimulationClock.java
+/home/kuzia/tema1-POO/src/main/java/fileio/CommandInput.java
+/home/kuzia/tema1-POO/src/main/java/fileio/CommandParametersInput.java
+/home/kuzia/tema1-POO/src/main/java/fileio/InputLoader.java
+/home/kuzia/tema1-POO/src/main/java/fileio/InputRoot.java
+/home/kuzia/tema1-POO/src/main/java/fileio/MarketDataInput.java
+/home/kuzia/tema1-POO/src/main/java/main/Main.java
+/home/kuzia/tema1-POO/src/main/java/model/DailyMarketDocument.java
+/home/kuzia/tema1-POO/src/main/java/model/DataType.java
+/home/kuzia/tema1-POO/src/main/java/model/IntervalSlot.java
+/home/kuzia/tema1-POO/src/main/java/model/TemplateLoader.java
+/home/kuzia/tema1-POO/src/main/java/repository/MarketDataRepository.java
+/home/kuzia/tema1-POO/src/main/java/validation/MarketDataValidator.java
+/home/kuzia/tema1-POO/src/main/java/validation/StreamValidators.java
+/home/kuzia/tema1-POO/src/main/java/validation/ValidationResult.java

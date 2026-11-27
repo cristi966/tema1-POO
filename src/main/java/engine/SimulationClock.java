@@ -43,7 +43,7 @@ public final class SimulationClock {
     }
 
     /**
-     * Deactivates automatic ingestion while allowing clock advances, {@code get}, and {@code patch}.
+     * Deactivates automatic ingestion while allowing clock advances, {@code get}, and {@code patch}
      *
      * @param timestamp command timestamp in ISO-8601 format
      */
