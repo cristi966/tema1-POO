@@ -7,8 +7,11 @@ import model.IntervalSlot;
 import model.TemplateLoader;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -99,6 +102,44 @@ public final class MarketDataRepository {
             }
         }
         return null;
+    }
+
+    /**
+     * Finds the latest non-null slot across all stored dates for a given {@link DataType}.
+     *
+     * @param type market data stream type
+     * @return pair of date string and {@link IntervalSlot}, or {@code null} if none exists
+     */
+    public LatestSlotEntry findLatestValidSlot(final DataType type) {
+        Map<String, DailyMarketDocument> byDate = store.get(type);
+        List<String> datesDesc = new ArrayList<>(byDate.keySet());
+        datesDesc.sort(Comparator.reverseOrder());
+
+        for (String dateIso : datesDesc) {
+            DailyMarketDocument doc = byDate.get(dateIso);
+            List<IntervalSlot> slots = doc.getSlots();
+            for (int i = slots.size() - 1; i >= 0; i--) {
+                IntervalSlot slot = slots.get(i);
+                if (hasAnyValue(type, slot)) {
+                    return new LatestSlotEntry(dateIso, slot);
+                }
+            }
+        }
+        return null;
+    }
+
+    private boolean hasAnyValue(final DataType type, final IntervalSlot slot) {
+        return switch (type) {
+            case DAM_PRICE -> slot.getPriceAmount() != null;
+            case DAM_PRICE_PREDICTION -> slot.getPredictedPriceEurMwh() != null && slot.getSpikeProbability() != null;
+            case GRID_LOAD_PREDICTION -> slot.getQuantity() != null && slot.getReservesRequiredMW() != null;
+            case GRID_LOAD -> slot.getQuantity() != null;
+            case IMBALANCE_PRICE -> slot.getPositiveImbalancePrice() != null && slot.getNegativeImbalancePrice() != null;
+            case IMBALANCE_VOLUME -> slot.getPositiveImbalanceVol() != null && slot.getNegativeImbalanceVol() != null;
+        };
+    }
+
+    public record LatestSlotEntry(String dateIso, IntervalSlot slot) {
     }
 
     /**

@@ -3,7 +3,14 @@ package main;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectWriter;
 import com.fasterxml.jackson.databind.node.ArrayNode;
+import engine.IngestionService;
+import engine.QueryService;
+import engine.SimulationClock;
+import fileio.CommandInput;
 import fileio.InputLoader;
+import model.TemplateLoader;
+import repository.MarketDataRepository;
+import validation.StreamValidators;
 
 import java.io.File;
 import java.io.IOException;
@@ -30,26 +37,25 @@ public final class Main {
         InputLoader inputLoader = new InputLoader(inputPath);
         ArrayNode output = MAPPER.createArrayNode();
 
-        /*
-         * TODO Implement your function here
-         *
-         * How to add output to the output array?
-         * There are multiple ways to do this, here is one example:
-         *
-         *
-         * ObjectNode objectNode = MAPPER.createObjectNode();
-         * objectNode.put("field_name", "field_value");
-         *
-         * ArrayNode arrayNode = MAPPER.createArrayNode();
-         * arrayNode.add(objectNode);
-         *
-         * output.add(arrayNode);
-         * output.add(objectNode);
-         *
-         */
+        TemplateLoader templateLoader = new TemplateLoader(MAPPER);
+        MarketDataRepository repository = new MarketDataRepository(templateLoader);
+        SimulationClock clock = new SimulationClock();
+        StreamValidators validators = new StreamValidators();
+        IngestionService ingestionService = new IngestionService(clock, repository, validators, MAPPER);
+        QueryService queryService = new QueryService(repository, MAPPER);
+
+        for (CommandInput command : inputLoader.getCommands()) {
+            if ("get".equals(command.getCommand())) {
+                queryService.handleGet(command, output);
+            } else {
+                ingestionService.handleCommand(command, output);
+            }
+        }
 
         File outputFile = new File(outputPath);
-        outputFile.getParentFile().mkdirs();
+        if (outputFile.getParentFile() != null) {
+            outputFile.getParentFile().mkdirs();
+        }
         WRITER.writeValue(outputFile, output);
     }
 }
